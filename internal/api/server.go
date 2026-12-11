@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Youngsoo Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
+// Copyright (c) 2026 Ju571nK - https://github.com/Ju571nK/ChartNagari
 
 // Package api provides the HTTP REST API server for the Chart Nagari settings UI.
 package api

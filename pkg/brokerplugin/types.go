@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Youngsoo Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
+// Copyright (c) 2026 Ju571nK - https://github.com/Ju571nK/ChartNagari
 
 // Package brokerplugin is the public, language-neutral order-plugin protocol
 // and Go server kit. It never loads third-party code into the ChartNagari process.

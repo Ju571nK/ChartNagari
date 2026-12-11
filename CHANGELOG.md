@@ -29,6 +29,7 @@ Format:
 ### Changed
 
 - Builds now use `-trimpath`, and the runtime image ships `LICENSE` and `NOTICE`.
+- The LICENSE copyright holder now reads "Youngsoo Kwon (Justin)".
 
 ## [2.17.1.0] - 2026-11-25
 

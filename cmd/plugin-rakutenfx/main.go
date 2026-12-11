@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Youngsoo Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
+// Copyright (c) 2026 Ju571nK - https://github.com/Ju571nK/ChartNagari
 
 // Command plugin-rakutenfx is a read-only order-plugin v1 adapter for a
 // Rakuten Securities MT4 DEMO account. ChartNagariBridge.mq4 (in this

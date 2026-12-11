@@ -1,3 +1,8 @@
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Justin Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
+ */
+
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import PluginCard from './PluginCard';

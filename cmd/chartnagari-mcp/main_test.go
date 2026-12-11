@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Justin Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
+
 package main
 
 import (

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Justin Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
+
 // Package engine provides the rule execution engine for Chart Nagari.
 // It loads rule configuration, registers AnalysisRule plugins, and produces
 // scored signals sorted by strength.

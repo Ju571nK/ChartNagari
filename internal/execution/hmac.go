@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Justin Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
+
 // Package execution delivers TradeSignal envelopes to external plugins and
 // accepts asynchronous OrderFeedback callbacks. HMAC-SHA256 is the shared
 // authentication primitive for both directions.

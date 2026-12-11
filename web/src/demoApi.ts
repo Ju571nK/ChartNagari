@@ -1,3 +1,8 @@
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Justin Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
+ */
+
 // demoApi.ts — static-demo API shim for the zero-install GitHub Pages build.
 //
 // When VITE_DEMO_STATIC === 'true', installDemoApi() patches window.fetch so

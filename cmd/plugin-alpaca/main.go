@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Justin Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
+
 // Command plugin-alpaca is a ChartNagari execution-plugin adapter that turns
 // HMAC-signed TradeSignal webhooks into Alpaca PAPER trading orders and
 // reports lifecycle events back to ChartNagari's /api/execution/feedback.

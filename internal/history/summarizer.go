@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Justin Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
+
 // Package history compresses a long OHLCV price history into a compact text
 // summary suitable for inclusion in an AI prompt (~600 tokens).
 package history

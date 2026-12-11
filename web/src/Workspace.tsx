@@ -1,3 +1,8 @@
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Justin Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
+ */
+
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 
 export const pages = ['chart', 'analysis', 'history', 'calendar', 'backtest', 'performance', 'paper', 'my-trades', 'execution', 'symbols', 'rules', 'alert', 'price-alerts', 'report', 'status', 'settings'] as const

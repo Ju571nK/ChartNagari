@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Justin Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
+
 package main
 
 import (
@@ -21,6 +24,7 @@ import (
 	"github.com/Ju571nK/Chatter/internal/analyst"
 	"github.com/Ju571nK/Chatter/internal/api"
 	"github.com/Ju571nK/Chatter/internal/backtest"
+	"github.com/Ju571nK/Chatter/internal/buildinfo"
 	"github.com/Ju571nK/Chatter/internal/calendar"
 	"github.com/Ju571nK/Chatter/internal/collector"
 	appconfig "github.com/Ju571nK/Chatter/internal/config"
@@ -81,6 +85,9 @@ func main() {
 
 	log.Info().
 		Str("version", api.ProductVersion()).
+		Str("commit", buildinfo.Revision()).
+		Str("build_id", buildinfo.BuildID).
+		Str("author", buildinfo.Author).
 		Str("env", cfg.Env).
 		Msg("Chart Nagari server starting")
 

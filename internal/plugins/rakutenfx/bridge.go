@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Justin Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
+
 // Package rakutenfx connects a Rakuten Securities MT4 DEMO terminal to the
 // order-plugin v1 protocol. Rakuten offers no public FX API, so the MQL4 EA in
 // cmd/plugin-rakutenfx pushes account/order snapshots to this bridge.

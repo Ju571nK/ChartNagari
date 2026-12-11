@@ -1,3 +1,8 @@
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Justin Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
+ */
+
 // In-memory only. Never persist API tokens in local/session storage or URLs.
 let sessionToken = ''
 export function setSessionToken(token: string) { sessionToken = token }

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Justin Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
+
 // Package sequence tracks multi-signal patterns across time for a single symbol.
 //
 // Trading signals are more reliable when they occur in specific sequences.

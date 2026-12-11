@@ -1,3 +1,8 @@
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Justin Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
+ */
+
 import type { ForexSession } from './forex'
 
 export interface DemoFxBar { time: number; open: number; high: number; low: number; close: number; volume: number }

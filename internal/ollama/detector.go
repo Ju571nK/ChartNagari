@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Justin Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
+
 // Package ollama provides platform and Ollama process/network state detection.
 // It is intentionally decoupled from internal/llm — it handles OS-level
 // inspection (process existence, Docker environment, file presence) rather than

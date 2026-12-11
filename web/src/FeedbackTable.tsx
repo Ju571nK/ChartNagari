@@ -1,3 +1,8 @@
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Justin Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
+ */
+
 // web/src/FeedbackTable.tsx
 import { useTranslation } from 'react-i18next';
 import type { FeedbackRow, FeedbackFilters } from './ExecutionTab';

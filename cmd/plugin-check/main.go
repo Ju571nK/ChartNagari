@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Justin Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
+
 // plugin-check only inspects authenticated metadata and account/order snapshots.
 // Destructive conformance scenarios run in Go tests against the local simulator.
 package main

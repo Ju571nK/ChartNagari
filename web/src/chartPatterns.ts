@@ -1,3 +1,8 @@
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Justin Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
+ */
+
 export interface PatternBar { time: number; open: number; high: number; low: number; close: number }
 export interface ChartPattern {
   kind: 'fvg' | 'ob'; direction: 'bull' | 'bear'; from: number; to: number; low: number; high: number

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Justin Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
+// Copyright (c) 2026 Youngsoo Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
 
 // Package interpreter enriches high-scoring signal groups with Claude AI interpretation.
 // When the API key is empty the interpreter is disabled and signals are returned unchanged,

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Justin Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
+// Copyright (c) 2026 Youngsoo Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
 
 // Package buildinfo carries authorship and build provenance marks that are
 // compiled into every ChartNagari binary.
@@ -20,7 +20,7 @@ const unknown = "unknown"
 
 var (
 	// Author is the original author and copyright holder.
-	Author = "Justin Kwon (Ju571nK)"
+	Author = "Youngsoo Kwon (Ju571nK)"
 	// Project is the canonical source repository.
 	Project = "https://github.com/Ju571nK/ChartNagari"
 	// Commit is the source revision, injected with -ldflags.

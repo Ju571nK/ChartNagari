@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Justin Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
+// Copyright (c) 2026 Youngsoo Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
 
 // Package main is the ChartNagari MCP stdio bridge. It reads JSON-RPC requests
 // from stdin (one per line), forwards them via HTTP POST to a running

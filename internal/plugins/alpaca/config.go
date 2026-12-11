@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Justin Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
+// Copyright (c) 2026 Youngsoo Kwon (Ju571nK) - https://github.com/Ju571nK/ChartNagari
 
 // Package alpaca implements a standalone execution plugin adapter that
 // translates ChartNagari TradeSignal webhooks into Alpaca paper-trading orders

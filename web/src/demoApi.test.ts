@@ -1,3 +1,8 @@
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Ju571nK - https://github.com/Ju571nK/ChartNagari
+ */
+
 import { describe, it, expect, vi, afterEach } from 'vitest'
 // Real shipped fixtures (resolveJsonModule) — validated in the last test.
 import shipped1W from '../public/demo/scan-1W.json'

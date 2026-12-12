@@ -1,3 +1,8 @@
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Ju571nK - https://github.com/Ju571nK/ChartNagari
+ */
+
 import { useTranslation } from 'react-i18next'
 import { useWorkspace, type Page } from './Workspace'
 import { useUXCopy } from './uxCopy'

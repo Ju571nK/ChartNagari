@@ -1,3 +1,8 @@
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Ju571nK - https://github.com/Ju571nK/ChartNagari
+ */
+
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { HTFReadinessPanel } from './BacktestPreparation'

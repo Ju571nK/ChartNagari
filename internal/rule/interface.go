@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Ju571nK - https://github.com/Ju571nK/ChartNagari
+
 // Package rule defines the core plugin interface for all analysis methodologies.
 // Adding a new methodology = create a new file implementing AnalysisRule + add to rules.yaml.
 // Existing code must NOT be modified (Open/Closed Principle).

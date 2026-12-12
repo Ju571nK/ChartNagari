@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Ju571nK - https://github.com/Ju571nK/ChartNagari
+
 package indicator
 
 // ema computes the Exponential Moving Average for the last value in prices.

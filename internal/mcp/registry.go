@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Ju571nK - https://github.com/Ju571nK/ChartNagari
+
 // Package mcp implements the ChartNagari MCP (Model Context Protocol) server
 // tool layer. It is transport-agnostic — consumed both by the HTTP streamable
 // endpoint in internal/api/mcp_handler.go and (indirectly, via HTTP) by the

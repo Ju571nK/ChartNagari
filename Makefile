@@ -3,10 +3,16 @@
 BINARY  := ./chart-analyzer
 WEB_DIR := ./web
 
+# Authorship and build provenance marks (see internal/buildinfo and NOTICE).
+BUILDINFO := github.com/Ju571nK/Chatter/internal/buildinfo
+COMMIT    ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
+BUILD_ID  ?= unknown
+LDFLAGS   := -X $(BUILDINFO).Commit=$(COMMIT) -X $(BUILDINFO).BuildID=$(BUILD_ID)
+
 all: build
 
 build:
-	go build -o $(BINARY) ./cmd/server
+	go build -trimpath -ldflags "$(LDFLAGS)" -o $(BINARY) ./cmd/server
 
 build-frontend:
 	cd $(WEB_DIR) && npm install && npm run build
@@ -27,7 +33,7 @@ run: build
 	$(BINARY)
 
 docker-build: build-frontend
-	docker build -t ChartAnalysis:latest .
+	docker build --build-arg COMMIT=$(COMMIT) --build-arg BUILD_ID=$(BUILD_ID) -t ChartAnalysis:latest .
 
 docker-up:
 	docker compose up -d

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Ju571nK - https://github.com/Ju571nK/ChartNagari
+
 // Package report generates and sends daily stock reports via Telegram.
 package report
 

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Ju571nK - https://github.com/Ju571nK/ChartNagari
+
 // Package alertdrop is the domain model for a signal that did not become an
 // alert. It owns the reason vocabulary and the Store contract. It contains no
 // SQL and no HTTP.

@@ -16,6 +16,21 @@ Format:
 
 ## [Unreleased]
 
+### Added
+
+- Authorship marks: SPDX MIT license and copyright headers on all Go and
+  TypeScript source files, and a `NOTICE` file asking reusers to keep the
+  copyright notice, LICENSE and headers.
+- `internal/buildinfo` carries the author, project URL, commit and a build ID
+  into every binary. `make build` and the Dockerfile set the commit and build ID
+  with `-ldflags` (`COMMIT` / `BUILD_ID` build args), and the server logs them
+  at startup. The product version still comes from the `VERSION` file.
+
+### Changed
+
+- Builds now use `-trimpath`, and the runtime image ships `LICENSE` and `NOTICE`.
+- The LICENSE copyright holder now reads "Youngsoo Kwon (Justin)".
+
 ## [2.17.1.0] - 2026-11-25
 
 ### Added

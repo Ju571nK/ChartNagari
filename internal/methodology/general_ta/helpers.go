@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Ju571nK - https://github.com/Ju571nK/ChartNagari
+
 package general_ta
 
 // rollingRSI computes RSI(period) for all bars using Wilder's smoothing.

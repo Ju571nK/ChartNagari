@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Ju571nK - https://github.com/Ju571nK/ChartNagari
+
 // Copy this command into a separate Go module and replace simulator.Open with
 // your Broker implementation. Only public pkg imports are required.
 package main

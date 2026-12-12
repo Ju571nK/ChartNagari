@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Ju571nK - https://github.com/Ju571nK/ChartNagari
+
 // Package pricealert checks user-defined price targets against live market prices
 // and dispatches notifications when targets are hit.
 package pricealert

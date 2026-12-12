@@ -1,3 +1,8 @@
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Ju571nK - https://github.com/Ju571nK/ChartNagari
+ */
+
 import { describe, expect, it } from 'vitest'
 import { FX_PRESETS, formatPrice, instrument, isForexSymbol, isUSDPair, visibleSession } from './forex'
 import { demoFxBars, demoFxSessions, ny4HBucket } from './demoFx'

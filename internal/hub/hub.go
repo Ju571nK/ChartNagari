@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Ju571nK - https://github.com/Ju571nK/ChartNagari
+
 // Package hub manages WebSocket client connections and broadcasts messages
 // to all connected browsers in real time.
 package hub

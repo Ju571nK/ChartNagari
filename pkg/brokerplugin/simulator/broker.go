@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Ju571nK - https://github.com/Ju571nK/ChartNagari
+
 // Package simulator is a deterministic fake exchange. It has no network client
 // or credentials and cannot place a real or Alpaca paper order.
 package simulator

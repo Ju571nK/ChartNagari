@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Ju571nK - https://github.com/Ju571nK/ChartNagari
+
 // Package pinescript generates TradingView Pine Script v5 code from analysis rules.
 package pinescript
 

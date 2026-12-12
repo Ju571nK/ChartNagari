@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Ju571nK - https://github.com/Ju571nK/ChartNagari
+
 // Package interpreter enriches high-scoring signal groups with Claude AI interpretation.
 // When the API key is empty the interpreter is disabled and signals are returned unchanged,
 // allowing the rest of the pipeline to function without an Anthropic subscription.

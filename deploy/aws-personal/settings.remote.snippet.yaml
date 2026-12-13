@@ -10,6 +10,11 @@ server:
   api_token: "REPLACE_WITH_OPENSSL_RAND_HEX_32"
   remote_access: "true"     # requires api_token length >= 32
   allowed_origins: "https://charts.example.com"  # exact origin; no path, *, or credentials
+  # Optional, when the server is reached only through `tailscale serve` on this host:
+  # let your own Tailscale account in without the token (token still works).
+  # tailscale_identity: "true"
+  # tailscale_allowed_logins: "you@github"   # your exact Tailscale login name
+  # tailscale_proxy_addrs: "172.18.0.1"      # Docker bridge gateway; see docs/remote-connections.md
   log_level: info
 
 database:

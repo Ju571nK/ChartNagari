@@ -17,6 +17,9 @@ import (
 // It returns false after writing a 401 Unauthorized JSON response — the caller
 // must return immediately.
 //
+// A request already authenticated by an allowed Tailscale identity (set by
+// authMiddleware) is authorized as well.
+//
 // When s.apiToken is empty (dev mode / no token configured) the function is a
 // no-op and always returns true, preserving backward compatibility.
 //
@@ -25,7 +28,7 @@ import (
 // (length mismatch cannot be exploited as a timing side-channel because it
 // reveals no information about the token value).
 func (s *Server) requireBearer(w http.ResponseWriter, r *http.Request) bool {
-	if s.apiToken == "" {
+	if s.apiToken == "" || identityLogin(r) != "" {
 		return true
 	}
 

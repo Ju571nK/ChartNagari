@@ -27,5 +27,8 @@ func ValidateRemoteSettings(values map[string]string) error {
 			return fmt.Errorf("allowed origins must be HTTPS origins (HTTP only for loopback), without paths or credentials")
 		}
 	}
+	if _, err := ParseTailscaleIdentity(values); err != nil {
+		return err
+	}
 	return nil
 }

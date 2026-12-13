@@ -25,6 +25,20 @@ Format:
   into every binary. `make build` and the Dockerfile set the commit and build ID
   with `-ldflags` (`COMMIT` / `BUILD_ID` build args), and the server logs them
   at startup. The product version still comes from the `VERSION` file.
+- Server connections: an opt-in **Remember the token on this device** checkbox.
+  When ticked, the verified origin and admin token are kept in that browser's
+  local storage and the app reconnects automatically on load. A rejected saved
+  token is deleted and the form is shown again; Disconnect and "Forget the token
+  on this device" delete it. Unticked keeps the previous memory-only behaviour.
+  See `docs/remote-connections.md`.
+- Opt-in Tailscale sign-in: with `server.tailscale_identity: "true"`, requests
+  that `tailscale serve` forwards for an account in
+  `server.tailscale_allowed_logins` are accepted without the admin token. The
+  identity header is trusted only from `server.tailscale_proxy_addrs` (loopback
+  by default), cross-site requests never use it, and state-changing requests
+  need a same-host or allowed `Origin`. The token remains a fallback. The web app
+  connects automatically when the server accepts the identity and shows the
+  account. See `docs/remote-connections.md`.
 
 ### Changed
 

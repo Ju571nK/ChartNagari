@@ -3,9 +3,34 @@
  * Copyright (c) 2026 Ju571nK - https://github.com/Ju571nK/ChartNagari
  */
 
-// In-memory only. Never persist API tokens in local/session storage or URLs.
+// Tokens live in memory by default. The only exception is an explicit, per-device
+// opt-in ("remember on this device"), stored in localStorage under rememberedKey.
+// Never put API tokens in session storage or URLs.
 let sessionToken = ''
 export function setSessionToken(token: string) { sessionToken = token }
+
+export type RememberedConnection = { origin: string; token: string }
+const rememberedKey = 'chartnagari.remembered-connection.v1'
+export function readRememberedConnection(): RememberedConnection | null {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(rememberedKey) || 'null')
+    if (!value || typeof value !== 'object') return null
+    const { origin, token } = value as Record<string, unknown>
+    if (typeof origin !== 'string' || typeof token !== 'string' || !token || token.length > 4096) return null
+    if (new URL(origin).origin !== origin) return null
+    return { origin, token }
+  } catch { return null }
+}
+export function rememberConnection(origin: string, token: string) {
+  if (!token) { forgetRememberedConnection(); return }
+  localStorage.setItem(rememberedKey, JSON.stringify({ origin, token }))
+}
+export function forgetRememberedConnection() { localStorage.removeItem(rememberedKey) }
+// A remembered token the server now rejects must not be replayed on the next load.
+function dropRememberedIfRejected(origin: string, token: string) {
+  const remembered = readRememberedConnection()
+  if (remembered && remembered.origin === origin && remembered.token === token) forgetRememberedConnection()
+}
 
 let serverOrigin = ''
 let transport: typeof fetch | undefined
@@ -49,8 +74,13 @@ export function authenticatedFetch(baseFetch: typeof fetch, origin: string): typ
     const epoch = generation
     const destination = new URL(url.pathname + url.search, target).href
     const request = input instanceof Request ? new Request(destination, input) : destination
+    const sentToken = headers.get('Authorization')?.replace(/^Bearer /, '') ?? ''
     return baseFetch(request, { ...init, headers, signal, credentials: target === origin ? init?.credentials : 'omit', redirect: 'error' })
-      .then(response => { if (epoch !== generation) throw new DOMException('Server changed', 'AbortError'); return response })
+      .then(response => {
+        if (response.status === 401 && sentToken) dropRememberedIfRejected(target, sentToken)
+        if (epoch !== generation) throw new DOMException('Server changed', 'AbortError')
+        return response
+      })
   }
 }
 

@@ -1435,6 +1435,8 @@ input:checked + .slider::before {
 .connection-panel summary { cursor: pointer; min-height: 44px; display: list-item; }
 .connection-panel label { display: flex; flex-direction: column; gap: .5rem; margin: .75rem 0; max-width: 640px; }
 .connection-panel input { width: 100%; min-height: 44px; box-sizing: border-box; }
+.connection-panel .connection-remember { flex-direction: row; align-items: center; min-height: 44px; cursor: pointer; }
+.connection-panel .connection-remember input { width: 22px; min-height: 22px; height: 22px; margin: 0; flex: none; }
 .connection-panel button { min-height: 44px; margin: .25rem; max-width: 100%; overflow-wrap: anywhere; }
 .connection-panel p { max-width: 800px; font-size: .85rem; color: var(--muted); }
 

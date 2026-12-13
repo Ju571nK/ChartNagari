@@ -5,8 +5,8 @@
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { ConnectionPanel, normalizeServer } from './Connections'
-import { authenticatedFetch, connectionFetch, getServerOrigin, selectServer } from './apiAuth'
+import { ConnectionPanel, hasRememberedConnection, normalizeServer } from './Connections'
+import { authenticatedFetch, connectionFetch, getServerOrigin, readRememberedConnection, rememberConnection, selectServer } from './apiAuth'
 import i18n from './i18n'
 
 beforeEach(async () => { selectServer('', ''); localStorage.clear(); sessionStorage.clear(); await i18n.changeLanguage('en') })
@@ -64,4 +64,81 @@ it('leaves the active connection unchanged on verification failure', async () =>
   await screen.findByText(/Connection failed:/)
   expect(connected).not.toHaveBeenCalled()
   expect(getServerOrigin()).toBe(window.location.origin)
+})
+
+const remoteInfo = () => new Response(JSON.stringify({ application: 'ChartNagari', protocol: 1, remote_access: true, capabilities: { calendar: true } }))
+const rememberedKey = 'chartnagari.remembered-connection.v1'
+
+it('keeps the token in memory only unless remembering is opted in', async () => {
+  authenticatedFetch(vi.fn().mockImplementation(async () => remoteInfo()), window.location.origin)
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  const connected = vi.fn()
+  render(<ConnectionPanel onConnect={connected} connected={false} />)
+  fireEvent.change(screen.getByLabelText('Server origin'), { target: { value: 'https://home.example' } })
+  fireEvent.change(screen.getByLabelText('Server administrator API token'), { target: { value: 'private-token' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Verify and connect' }))
+  await waitFor(() => expect(connected).toHaveBeenCalledOnce())
+  expect(localStorage.getItem(rememberedKey)).toBeNull()
+  expect(JSON.stringify({ ...localStorage })).not.toContain('private-token')
+})
+
+it('remembers the token on this device when opted in, and disconnect forgets it', async () => {
+  authenticatedFetch(vi.fn().mockImplementation(async () => remoteInfo()), window.location.origin)
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  const connected = vi.fn()
+  const disconnected = vi.fn()
+  const { rerender } = render(<ConnectionPanel onConnect={connected} connected={false} onDisconnect={disconnected} />)
+  fireEvent.change(screen.getByLabelText('Server origin'), { target: { value: 'https://home.example' } })
+  fireEvent.change(screen.getByLabelText('Server administrator API token'), { target: { value: 'private-token' } })
+  fireEvent.click(screen.getByLabelText('Remember the token on this device'))
+  expect(screen.getByText(/Anyone who can open this browser gets administrator access/)).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Verify and connect' }))
+  await waitFor(() => expect(connected).toHaveBeenCalledOnce())
+  expect(readRememberedConnection()).toEqual({ origin: 'https://home.example', token: 'private-token' })
+  expect(screen.getByText('A token is saved on this device.')).toBeInTheDocument()
+  rerender(<ConnectionPanel onConnect={connected} connected onDisconnect={disconnected} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Disconnect' }))
+  expect(disconnected).toHaveBeenCalledOnce()
+  expect(localStorage.getItem(rememberedKey)).toBeNull()
+})
+
+it('reconnects automatically on load with a remembered token, without asking to confirm', async () => {
+  rememberConnection('https://home.example', 'saved-token')
+  const base = vi.fn().mockImplementation(async () => remoteInfo())
+  const request = authenticatedFetch(base, window.location.origin)
+  const confirm = vi.spyOn(window, 'confirm')
+  const connected = vi.fn()
+  render(<ConnectionPanel onConnect={connected} connected={false} />)
+  await waitFor(() => expect(connected).toHaveBeenCalledOnce())
+  expect(confirm).not.toHaveBeenCalled()
+  expect(String(base.mock.calls[0][0])).toBe('https://home.example/api/connection')
+  expect(new Headers(base.mock.calls[0][1].headers).get('Authorization')).toBe('Bearer saved-token')
+  expect(getServerOrigin()).toBe('https://home.example')
+  await request('/api/calendar')
+  expect(new Headers(base.mock.calls[1][1].headers).get('Authorization')).toBe('Bearer saved-token')
+})
+
+it('drops a remembered token that the server rejects and shows the form again', async () => {
+  rememberConnection('https://home.example', 'old-token')
+  authenticatedFetch(vi.fn().mockResolvedValue(new Response('', { status: 401 })), window.location.origin)
+  const connected = vi.fn()
+  render(<ConnectionPanel onConnect={connected} connected={false} />)
+  await screen.findByText(/saved token was rejected/)
+  expect(connected).not.toHaveBeenCalled()
+  expect(readRememberedConnection()).toBeNull()
+  expect(getServerOrigin()).toBe(window.location.origin)
+  expect(screen.getByRole('button', { name: 'Verify and connect' })).toBeEnabled()
+})
+
+it('keeps a remembered token when the server is unreachable, until forgotten on this device', async () => {
+  rememberConnection('https://home.example', 'saved-token')
+  authenticatedFetch(vi.fn().mockRejectedValue(new TypeError('network down')), window.location.origin)
+  const connected = vi.fn()
+  render(<ConnectionPanel onConnect={connected} connected={false} />)
+  await screen.findByText(/Could not reach the saved server/)
+  expect(connected).not.toHaveBeenCalled()
+  expect(readRememberedConnection()).not.toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Forget the token on this device' }))
+  expect(readRememberedConnection()).toBeNull()
+  expect(hasRememberedConnection()).toBe(false)
 })

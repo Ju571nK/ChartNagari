@@ -19,8 +19,8 @@ import { ChartGuide, ExperienceMode, loadUIMode, UI_MODE_KEY, type UIMode } from
 import { BacktestPreparation, useBacktestPreparation } from './BacktestPreparation'
 import { useUXCopy, readableRule, signalRange } from './uxCopy'
 import { OnboardingModal, ONBOARDING_DONE_KEY } from './OnboardingModal'
-import { setSessionToken, createServerSocket } from './apiAuth'
-import { ConnectionPanel } from './Connections'
+import { setSessionToken, createServerSocket, forgetRememberedConnection } from './apiAuth'
+import { ConnectionPanel, hasRememberedConnection } from './Connections'
 import { CalendarCollectionStatus, SettingsRuntimeStatus, SettingsSavedNotice } from './RuntimeStatus'
 import { FX_PRESETS, formatPrice, formatPips, instrument, isForexSymbol, pipDistance, visibleSession } from './forex'
 import { DxyPanel, MetalSourceNote, SessionOverlay, SourceNote, StrengthMeter } from './ForexPanels'
@@ -3877,7 +3877,7 @@ export function SettingsTab({ uiMode, onSetUiMode, initialSection = 'general', c
         <label htmlFor="settings-current-token">Current API token — required only when server authentication is enabled</label>
         <input id="settings-current-token" className="report-input" type="password" autoComplete="off" value={authToken} onChange={e => setAuthToken(e.target.value)} />
         <button type="button" onClick={() => void authorize()}>Authorize changes</button>
-        <button type="button" onClick={() => { setSessionToken(''); setAuthToken(''); setAuthMessage('Token forgotten.') }}>Forget token</button>
+        <button type="button" onClick={() => { setSessionToken(''); forgetRememberedConnection(); setAuthToken(''); setAuthMessage('Token forgotten.') }}>Forget token</button>
       </div>
       {authMessage && <p role="status">{authMessage}</p>}</details>
       {!channelsOnly && <div role="tablist" aria-label="Settings sections" style={{
@@ -4398,7 +4398,7 @@ export function CalendarTab({ uiMode = 'beginner', onSetUiMode = () => {} }: { u
 
 export function App() {
   const [connectionVersion, setConnectionVersion] = useState(0)
-  const [ready, setReady] = useState(() => !sessionStorage.getItem('chartnagari.selected-server'))
+  const [ready, setReady] = useState(() => !sessionStorage.getItem('chartnagari.selected-server') && !hasRememberedConnection())
   return <>{!DEMO_STATIC && <ConnectionPanel connected={ready} onDisconnect={() => setReady(false)} onConnect={() => { setReady(true); setConnectionVersion(v => v + 1) }} />}{(ready || DEMO_STATIC) && <WorkspaceProvider key={connectionVersion}><WorkspaceApp /></WorkspaceProvider>}</>
 }
 

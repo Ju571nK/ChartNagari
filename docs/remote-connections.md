@@ -57,6 +57,30 @@ server changes/disconnect, and never enter URLs. Reloading returns to a connecti
 gate, requiring selection/authentication again, rather than falling back silently
 to the web server. Failed verification leaves the current connection unchanged.
 
+### Remember the token on one device (opt-in)
+
+By default nothing changes: the token stays in memory. If you tick **Remember the
+token on this device** before **Verify and connect**, the verified server origin
+and token are saved in that browser's local storage
+(`chartnagari.remembered-connection.v1`). On the next load the app verifies them
+against `/api/connection` and reconnects without asking; the workspace waits for
+that check instead of sending unauthenticated requests.
+
+- A saved token the server rejects (401/403, or the server is no longer in remote
+  mode) is deleted from the device and the form is shown again. Any later API
+  response of 401 for that token also deletes it.
+- If the server cannot be reached, the saved token is kept so a reload can retry.
+- **Disconnect**, **Forget the token on this device**, Settings → **Forget
+  token**, or connecting again without the box ticked delete it.
+- Only one remembered connection is kept per browser.
+
+Trade-off: anyone who can open that browser profile (an unlocked phone, a shared
+computer, malware or a script injected into the page) gets the administrator
+token, and it stays valid until you rotate `API_TOKEN`. Use it only on your own
+device with a screen lock, and keep the server reachable only from a private
+network such as a Tailscale tailnet, so a copied token is not usable from the
+open internet. Rotate `API_TOKEN` if the device is lost.
+
 The app must be served as a top-level web application on the web server. Native
 WebView/file origins, offline native execution, user accounts/roles, automatic
 failover, subpath API bases and proxy provisioning are outside this first stage.

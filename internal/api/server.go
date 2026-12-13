@@ -263,6 +263,7 @@ type Server struct {
 	startupSettings     map[string]string
 	calendarDiagnostics func() any
 	remoteAccess        bool
+	tsIdentity          *tailscaleIdentity // optional; set via WithTailscaleIdentity
 	wsTickets           map[string]connectionTicket
 }
 
@@ -2367,6 +2368,7 @@ var envSensitiveKeys = map[string]bool{
 // envExposedKeys is the ordered list of setting keys exposed via the API.
 var envExposedKeys = []string{
 	"REMOTE_ACCESS", "REMOTE_ALLOWED_ORIGINS",
+	"TAILSCALE_IDENTITY", "TAILSCALE_ALLOWED_LOGINS", "TAILSCALE_PROXY_ADDRS",
 	"DB_PATH", "OLLAMA_HOST", "OLLAMA_MODEL", "OLLAMA_TIMEOUT_SEC",
 	"CHARTNAGARI_URL", "CHARTNAGARI_TOKEN", "ALPACA_API_URL", "ALPACA_API_KEY", "ALPACA_API_SECRET",
 	"CHARTNAGARI_FEEDBACK_URL", "CHARTNAGARI_PLUGIN_SECRET", "CHARTNAGARI_PLUGIN_ID", "LISTEN_ADDR", "ALPACA_DB_PATH", "ALPACA_NOTIONAL_PER_TRADE", "ALPACA_TIMESTAMP_SKEW_SEC",
@@ -2616,11 +2618,18 @@ var sensitiveReads = map[string]bool{
 }
 
 // authMiddleware preserves anonymous local reads except sensitiveReads.
+// A request authenticated by an allowed Tailscale Serve identity (see
+// tailscale_identity.go) is treated like one carrying the API token.
 // Remote mode additionally protects all /api/ reads. Static assets and preflights
 // remain available so the client can render its connection/authentication gate.
 // Browser WebSockets have their own one-time ticket check in connectionWS.
 func (s *Server) authMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		r = s.withTailscaleIdentity(r)
+		if identityLogin(r) != "" {
+			next.ServeHTTP(w, r)
+			return
+		}
 		protectedRead := (s.remoteAccess && strings.HasPrefix(r.URL.Path, "/api/")) || (sensitiveReads[r.URL.Path] && s.apiToken != "")
 		if (!s.remoteAccess && s.apiToken == "") || (r.Method == http.MethodGet && !protectedRead) || r.Method == http.MethodOptions {
 			next.ServeHTTP(w, r)

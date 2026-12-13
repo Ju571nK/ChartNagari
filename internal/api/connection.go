@@ -21,9 +21,20 @@ type connectionTicket struct {
 // TLS must be terminated by the deployment's HTTPS reverse proxy.
 func (s *Server) WithRemoteAccess(enabled bool) { s.remoteAccess = enabled }
 
-func (s *Server) connectionInfo(w http.ResponseWriter, _ *http.Request) {
+// connectionInfo reports protocol, auth methods and capabilities. When the
+// request was authenticated by a Tailscale identity, "identity" names it so the
+// web client can connect without asking for the admin token.
+func (s *Server) connectionInfo(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
-	jsonOK(w, map[string]any{"application": "ChartNagari", "protocol": 1, "remote_access": s.remoteAccess, "authentication": "admin_token", "capabilities": map[string]bool{"calendar": s.calendarStore != nil, "analysis": s.analystDirector != nil, "websocket": s.wsHub != nil, "ollama_management": s.ollamaStarter != nil}})
+	methods := []string{"admin_token"}
+	if s.tsIdentity != nil {
+		methods = append(methods, "tailscale_identity")
+	}
+	info := map[string]any{"application": "ChartNagari", "protocol": 1, "remote_access": s.remoteAccess, "authentication": "admin_token", "authentication_methods": methods, "capabilities": map[string]bool{"calendar": s.calendarStore != nil, "analysis": s.analystDirector != nil, "websocket": s.wsHub != nil, "ollama_management": s.ollamaStarter != nil}}
+	if login := identityLogin(r); login != "" {
+		info["identity"] = map[string]string{"provider": "tailscale", "login": login}
+	}
+	jsonOK(w, info)
 }
 
 func (s *Server) connectionWSTicket(w http.ResponseWriter, r *http.Request) {

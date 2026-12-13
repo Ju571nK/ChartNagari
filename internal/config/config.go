@@ -231,6 +231,10 @@ type SettingsYAML struct {
 		APIToken       string `yaml:"api_token"`
 		RemoteAccess   string `yaml:"remote_access,omitempty"`
 		AllowedOrigins string `yaml:"allowed_origins,omitempty"`
+		// Tailscale Serve identity (opt-in). See docs/remote-connections.md.
+		TailscaleIdentity      string `yaml:"tailscale_identity,omitempty"`
+		TailscaleAllowedLogins string `yaml:"tailscale_allowed_logins,omitempty"`
+		TailscaleProxyAddrs    string `yaml:"tailscale_proxy_addrs,omitempty"`
 	} `yaml:"server"`
 	Database struct {
 		Path string `yaml:"path"`
@@ -321,6 +325,9 @@ func (s *SettingsYAML) ToMap() map[string]string {
 		"API_TOKEN":                s.Server.APIToken,
 		"REMOTE_ACCESS":            s.Server.RemoteAccess,
 		"REMOTE_ALLOWED_ORIGINS":   s.Server.AllowedOrigins,
+		"TAILSCALE_IDENTITY":       s.Server.TailscaleIdentity,
+		"TAILSCALE_ALLOWED_LOGINS": s.Server.TailscaleAllowedLogins,
+		"TAILSCALE_PROXY_ADDRS":    s.Server.TailscaleProxyAddrs,
 		"BINANCE_API_KEY":          s.Binance.APIKey,
 		"BINANCE_SECRET_KEY":       s.Binance.SecretKey,
 		"TIINGO_API_KEY":           s.Tiingo.APIKey,
@@ -404,6 +411,9 @@ func (s *SettingsYAML) ApplyMap(m map[string]string) {
 	set(&s.Server.APIToken, "API_TOKEN")
 	set(&s.Server.RemoteAccess, "REMOTE_ACCESS")
 	set(&s.Server.AllowedOrigins, "REMOTE_ALLOWED_ORIGINS")
+	set(&s.Server.TailscaleIdentity, "TAILSCALE_IDENTITY")
+	set(&s.Server.TailscaleAllowedLogins, "TAILSCALE_ALLOWED_LOGINS")
+	set(&s.Server.TailscaleProxyAddrs, "TAILSCALE_PROXY_ADDRS")
 	set(&s.Binance.APIKey, "BINANCE_API_KEY")
 	set(&s.Binance.SecretKey, "BINANCE_SECRET_KEY")
 	set(&s.Tiingo.APIKey, "TIINGO_API_KEY")

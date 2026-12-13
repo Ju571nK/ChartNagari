@@ -142,3 +142,69 @@ it('keeps a remembered token when the server is unreachable, until forgotten on 
   expect(readRememberedConnection()).toBeNull()
   expect(hasRememberedConnection()).toBe(false)
 })
+
+const identityInfo = (login = 'alice@github') => new Response(JSON.stringify({ application: 'ChartNagari', protocol: 1, remote_access: true, authentication_methods: ['admin_token', 'tailscale_identity'], identity: { provider: 'tailscale', login }, capabilities: { calendar: true } }))
+
+it('connects with the Tailscale identity on load when the page server accepts it, without a token', async () => {
+  sessionStorage.setItem('chartnagari.selected-server', window.location.origin)
+  const base = vi.fn().mockImplementation(async () => identityInfo())
+  const request = authenticatedFetch(base, window.location.origin)
+  const confirm = vi.spyOn(window, 'confirm')
+  const connected = vi.fn()
+  render(<ConnectionPanel onConnect={connected} connected={false} />)
+  await waitFor(() => expect(connected).toHaveBeenCalledOnce())
+  expect(confirm).not.toHaveBeenCalled()
+  expect(String(base.mock.calls[0][0])).toBe(window.location.origin + '/api/connection')
+  expect(new Headers(base.mock.calls[0][1].headers).has('Authorization')).toBe(false)
+  expect(getServerOrigin()).toBe(window.location.origin)
+  await request('/api/calendar')
+  expect(new Headers(base.mock.calls[1][1].headers).has('Authorization')).toBe(false)
+})
+
+it('shows the Tailscale account when the workspace is already open on the page server', async () => {
+  authenticatedFetch(vi.fn().mockImplementation(async () => identityInfo()), window.location.origin)
+  const connected = vi.fn()
+  render(<ConnectionPanel onConnect={connected} />)
+  expect(await screen.findByText('alice@github')).toBeInTheDocument()
+  expect(screen.getByText(/no token is needed/)).toBeInTheDocument()
+  // The app was not waiting on a gate, so it is not reset.
+  expect(connected).not.toHaveBeenCalled()
+})
+
+it('prefers the Tailscale identity over a token remembered for the same server, and keeps the token', async () => {
+  rememberConnection(window.location.origin, 'saved-token')
+  const base = vi.fn().mockImplementation(async () => identityInfo())
+  authenticatedFetch(base, window.location.origin)
+  const connected = vi.fn()
+  render(<ConnectionPanel onConnect={connected} connected={false} />)
+  await waitFor(() => expect(connected).toHaveBeenCalledOnce())
+  expect(base).toHaveBeenCalledOnce()
+  expect(new Headers(base.mock.calls[0][1].headers).has('Authorization')).toBe(false)
+  expect(readRememberedConnection()).toEqual({ origin: window.location.origin, token: 'saved-token' })
+})
+
+it('falls back to the remembered token when the page server does not accept an identity', async () => {
+  rememberConnection(window.location.origin, 'saved-token')
+  const base = vi.fn().mockImplementation(async (_input: RequestInfo | URL, init?: RequestInit) =>
+    new Headers(init?.headers).get('Authorization') === 'Bearer saved-token' ? remoteInfo() : new Response('', { status: 401 }))
+  authenticatedFetch(base, window.location.origin)
+  const connected = vi.fn()
+  render(<ConnectionPanel onConnect={connected} connected={false} />)
+  await waitFor(() => expect(connected).toHaveBeenCalledOnce())
+  expect(base).toHaveBeenCalledTimes(2)
+  expect(new Headers(base.mock.calls[1][1].headers).get('Authorization')).toBe('Bearer saved-token')
+  expect(readRememberedConnection()).not.toBeNull()
+})
+
+it('verifies a server with an empty token by identity alone', async () => {
+  const base = vi.fn().mockImplementation(async () => identityInfo('bob@example.com'))
+  authenticatedFetch(base, window.location.origin)
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  const connected = vi.fn()
+  const { rerender } = render(<ConnectionPanel onConnect={connected} connected={false} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Verify and connect' }))
+  await waitFor(() => expect(connected).toHaveBeenCalledOnce())
+  for (const call of base.mock.calls) expect(new Headers(call[1].headers).has('Authorization')).toBe(false)
+  rerender(<ConnectionPanel onConnect={connected} connected />)
+  expect(await screen.findByText('bob@example.com')).toBeInTheDocument()
+})

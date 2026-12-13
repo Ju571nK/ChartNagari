@@ -560,6 +560,14 @@ func main() {
 	if origins := cfg.StartupSettings["REMOTE_ALLOWED_ORIGINS"]; origins != "" {
 		apiSrv.WithAllowedOrigins(strings.Split(origins, ","))
 	}
+	if tsID, err := appconfig.ParseTailscaleIdentity(cfg.StartupSettings); err == nil && tsID.Enabled {
+		apiSrv.WithTailscaleIdentity(tsID.AllowedLogins, tsID.ProxyAddrs)
+		proxies := make([]string, len(tsID.ProxyAddrs))
+		for i, p := range tsID.ProxyAddrs {
+			proxies[i] = p.String()
+		}
+		log.Info().Int("allowed_logins", len(tsID.AllowedLogins)).Strs("trusted_proxies", proxies).Msg("Tailscale Serve identity authentication enabled")
+	}
 	apiSrv.WithCalendarDiagnostics(func() any { return calFetcher.Status() })
 	apiSrv.WithDBPath(cfg.DBPath)
 	apiSrv.WithChartStore(db)

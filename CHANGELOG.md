@@ -16,6 +16,8 @@ Format:
 
 ## [Unreleased]
 
+## [2.17.2.0] - 2026-12-14
+
 ### Added
 
 - Authorship marks: SPDX MIT license and copyright headers on all Go and

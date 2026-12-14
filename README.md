@@ -22,14 +22,14 @@ English, Korean and Japanese interfaces are available. AI interpretation is opti
 
 ## What's new
 
-**Latest release: [v2.17.1.0. Token-protected backups and a read-only Rakuten demo bridge](https://github.com/Ju571nK/ChartNagari/releases/tag/v2.17.1.0)**
+**Latest release: [v2.17.2.0. Tailscale sign-in and a remembered token for your phone](https://github.com/Ju571nK/ChartNagari/releases/tag/v2.17.2.0)**
 
-When `api_token` is set, the database backup, settings export and settings reads need the token even with `remote_access` off. An experimental read-only Rakuten FX MT4 demo bridge (`cmd/plugin-rakutenfx`) reports demo account and order snapshots. It cannot place or cancel orders.
+A server behind `tailscale serve` can let your own Tailscale account in without the admin token. On a device you trust, the web app can also remember the token, so a reload no longer asks for it. Both are off until you turn them on.
 
-- Default alert config changed: score threshold 12 → 10, cooldown 4 → 2 hours. The default watchlist drops ETHUSDT and ^VIX and adds SPCX and USDJPY.
+- Source files carry SPDX MIT headers, the repository has a `NOTICE`, and every binary logs its commit and build ID at startup.
 - HTF automatic penalty calibration, order execution and paid hosting are not in this release.
 
-Upgrading? Keep your existing settings and database, rebuild the frontend, then restart the server. If you use an API token, authorize in Settings before opening backups or settings. Read the [release notes](docs/releases/v2.17.1.0.md).
+Upgrading? Keep your existing settings and database, rebuild the frontend, then restart the server. Read the [release notes](docs/releases/v2.17.2.0.md).
 
 ## Get started
 

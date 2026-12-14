@@ -1,0 +1,13 @@
+# Checks GHCR for a new ChartNagari image every 5 minutes.
+#   sudo cp deploy/aws-personal/systemd/chartnagari-update.timer /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now chartnagari-update.timer
+[Unit]
+Description=Check for a new ChartNagari image every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+RandomizedDelaySec=30s
+
+[Install]
+WantedBy=timers.target

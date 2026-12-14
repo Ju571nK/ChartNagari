@@ -1,0 +1,14 @@
+# Keep local secrets and runtime state out of the build context, so they can
+# never be copied into an image (COPY . . / COPY config/ in the Dockerfile).
+.git
+.env
+.env.*
+!.env.example
+config/settings.yaml
+config/*.bak
+data/
+web/node_modules/
+web/dist/
+node_modules/
+*.db
+*.db-*

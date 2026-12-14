@@ -1,0 +1,64 @@
+# Personal always-on stack that runs the published image instead of building.
+#
+# GitHub Actions builds ghcr.io/ju571nk/chartnagari on every push to main
+# (.github/workflows/container-image.yml). The host only pulls it, so a small
+# instance (1 GB RAM) never compiles Go or the web bundle.
+#
+# From the repository root on the instance:
+#   docker compose -f deploy/aws-personal/docker-compose.ghcr.yml pull server
+#   docker compose -f deploy/aws-personal/docker-compose.ghcr.yml up -d server
+#
+# Keep this file next to docker-compose.yml: the Compose project name comes
+# from this directory ("aws-personal"), so switching between the two files
+# replaces the same container on the same network (aws-personal_default), and
+# the bridge gateway that `tailscale_proxy_addrs` names stays the same.
+#
+# Automatic updates: scripts/aws-personal/update.sh run by the systemd timer in
+# deploy/aws-personal/systemd/. See docs/aws-personal-always-on.md.
+#
+# Optional deploy/aws-personal/.env (gitignored) overrides:
+#   CHARTNAGARI_IMAGE_TAG=main          # or sha-1a2b3c4 / v2.17.1.0 to pin
+#   CHARTNAGARI_IMAGE=ghcr.io/ju571nk/chartnagari
+
+services:
+  server:
+    image: ${CHARTNAGARI_IMAGE:-ghcr.io/ju571nk/chartnagari}:${CHARTNAGARI_IMAGE_TAG:-main}
+    pull_policy: missing
+    container_name: chart-analyzer
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      # Same host directories as docker-compose.yml: collected data and
+      # settings (including config/settings.yaml with tokens and API keys)
+      # live on the host, never in the image.
+      - ../../data:/app/data
+      - ../../config:/app/config
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # Only for hosts that serve HTTPS with Caddy instead of `tailscale serve`:
+  #   docker compose -f deploy/aws-personal/docker-compose.ghcr.yml --profile caddy up -d
+  caddy:
+    profiles: ["caddy"]
+    image: caddy:2.8-alpine
+    container_name: chart-caddy
+    restart: unless-stopped
+    depends_on:
+      server:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

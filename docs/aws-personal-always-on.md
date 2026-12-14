@@ -142,14 +142,114 @@ Before you treat the host as safe:
 See [remote-connections.md](remote-connections.md) for client/WebSocket ticket
 behavior.
 
-## 4. First use on the always-on box
+## 4. Run the published image and update automatically
+
+On a 1 GB instance, `up -d --build` compiles Go and the web bundle on the box
+itself, which can run it out of memory. Instead, GitHub Actions builds the image
+on every push to `main` and publishes it to GitHub Container Registry as
+`ghcr.io/ju571nk/chartnagari` (for `linux/amd64` and `linux/arm64`). The host
+only pulls it.
+
+| Tag | Meaning |
+| --- | --- |
+| `main` | Newest build of `main` (what the host follows by default) |
+| `latest` | Same as `main` |
+| `sha-<short>` | One exact commit, for pinning or rolling back |
+| `v<version>` | A release tag, e.g. `v2.17.1.0` |
+
+What stays on the host: `config/` (including `config/settings.yaml` with the
+token and API keys) and `data/` (SQLite and collected candles). Both are mounted
+into the container exactly as with `docker-compose.yml`, so switching files keeps
+all data. The image never contains `config/settings.yaml`: it is gitignored and
+listed in `.dockerignore`, and the image is built in GitHub from a clean
+checkout.
+
+How the host updates: a systemd timer runs
+[`scripts/aws-personal/update.sh`](../scripts/aws-personal/update.sh) every
+5 minutes. It pulls the tag, and only if the image changed it recreates the
+`server` container, waits for `/health`, and removes the superseded image. No
+inbound port, SSH key or GitHub secret is involved; the host only makes
+outbound HTTPS requests to `ghcr.io`.
+
+Why a timer and not Watchtower: Watchtower runs as another container with the
+Docker socket mounted, which is root access to the host, and it would watch
+every container unless you scope it. The timer uses the host's own
+`docker compose` with the same file you run by hand, and its result shows in
+`systemctl status` and `journalctl`.
+
+### One-time switch on the host
+
+Run from the repository root (for example `/opt/chartnagari` or
+`~/ChartNagari`). Pull once so the host has the new compose file and script:
+
+```sh
+git pull
+docker compose -f deploy/aws-personal/docker-compose.ghcr.yml pull server
+docker compose -f deploy/aws-personal/docker-compose.ghcr.yml up -d server
+docker compose -f deploy/aws-personal/docker-compose.ghcr.yml ps
+curl -fsS http://127.0.0.1:8080/health
+```
+
+The new file lives in the same directory as `docker-compose.yml`, so the
+Compose project (`aws-personal`), the container name, the network
+(`aws-personal_default`) and its gateway address stay the same. A
+`tailscale_proxy_addrs` value set for Tailscale sign-in keeps working. If you
+also run Caddy, add `--profile caddy` to the `up` command.
+
+Install the update timer (it runs as your user, with access to Docker):
+
+```sh
+sed -e "s|/opt/chartnagari|$PWD|g" -e "s|^User=.*|User=$USER|" \
+  deploy/aws-personal/systemd/chartnagari-update.service \
+  | sudo tee /etc/systemd/system/chartnagari-update.service >/dev/null
+sudo cp deploy/aws-personal/systemd/chartnagari-update.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now chartnagari-update.timer
+systemctl list-timers chartnagari-update.timer
+journalctl -u chartnagari-update.service -n 20
+```
+
+After this, merging to `main` is the whole deploy: the image is published a few
+minutes later and the host picks it up on its next check.
+
+### Pin or roll back
+
+Create `deploy/aws-personal/.env` (gitignored) with one line, then run the
+update script or wait for the timer:
+
+```sh
+echo 'CHARTNAGARI_IMAGE_TAG=sha-1a2b3c4' > deploy/aws-personal/.env
+./scripts/aws-personal/update.sh
+```
+
+Delete the file (or set `main`) to follow `main` again. To stop automatic
+updates, run `sudo systemctl disable --now chartnagari-update.timer`.
+
+### Image visibility
+
+The image is public when the GitHub package `chartnagari` is public, and the
+host then pulls without logging in. If you keep the package private, log the
+host in once with a personal access token that has only `read:packages`:
+
+```sh
+echo "$GHCR_READ_TOKEN" | docker login ghcr.io -u <github-user> --password-stdin
+```
+
+### Forks
+
+The publish job runs only in `Ju571nK/ChartNagari`. A fork that enables Actions
+gets a build check on pull requests and nothing else; to publish your own image,
+change the `if:` line and `IMAGE` in `.github/workflows/container-image.yml` to
+your repository, and set `CHARTNAGARI_IMAGE` in `deploy/aws-personal/.env`.
+
+## 5. First use on the always-on box
 
 1. Open `https://your-domain`, expand **Server connections**, verify with the token.
 2. Add symbols; connect Telegram/Discord only if you want alerts.
 3. Confirm alerts still arrive after you close the laptop.
 4. Keep Ollama off this small instance.
 
-## 5. Backup and restore
+## 6. Backup and restore
 
 Minimum policy: **at least weekly** backups of `data/` and `config/`.
 
@@ -192,7 +292,7 @@ docker compose -f deploy/aws-personal/docker-compose.yml up -d
 
 Stop the app before restore so SQLite is not overwritten under a live writer.
 
-## 6. Cost note (fill after the first month)
+## 7. Cost note (fill after the first month)
 
 Use [`deploy/aws-personal/cost-note.template.md`](../deploy/aws-personal/cost-note.template.md).
 Hypothesis to validate:
@@ -202,16 +302,19 @@ Hypothesis to validate:
 Record actual Lightsail/EC2, disk, snapshots, transfer, and domain line items so
 you can judge whether the personal box is worth keeping.
 
-## 7. Operations cheat sheet
+## 8. Operations cheat sheet
 
-Use `-f deploy/aws-personal/docker-compose.yml` from the repo root (or set
-`COMPOSE_FILE` the same way the backup scripts do).
+Use `-f deploy/aws-personal/docker-compose.yml` from the repo root, or
+`-f deploy/aws-personal/docker-compose.ghcr.yml` if you switched to the
+published image (or set `COMPOSE_FILE` the same way the backup scripts do).
 
 | Task | Command / action |
 | --- | --- |
 | Logs | `docker compose -f deploy/aws-personal/docker-compose.yml logs -f server` |
 | Restart after YAML change | `docker compose -f deploy/aws-personal/docker-compose.yml restart server` |
-| Update app | `git pull` (or new release), then `docker compose -f deploy/aws-personal/docker-compose.yml up -d --build` |
+| Update app (published image) | Automatic via `chartnagari-update.timer`; by hand: `./scripts/aws-personal/update.sh` |
+| Update app (build on host) | `git pull` (or new release), then `docker compose -f deploy/aws-personal/docker-compose.yml up -d --build` |
+| Update log | `journalctl -u chartnagari-update.service -n 50` |
 | Health | `curl -fsS http://127.0.0.1:8080/health` |
 | Rotate token | New ≥32-char token in settings → restart → reconnect clients |
 

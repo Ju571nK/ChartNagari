@@ -20,6 +20,16 @@ Format:
 
 ### Added
 
+- Published server image: `.github/workflows/container-image.yml` builds the
+  Dockerfile for `linux/amd64` and `linux/arm64` on every push to `main` and on
+  release tags, and pushes `ghcr.io/ju571nk/chartnagari` (`main`, `latest`,
+  `sha-<short>`, `v<version>`). It publishes only from `Ju571nK/ChartNagari`;
+  pull requests only build.
+- `deploy/aws-personal/docker-compose.ghcr.yml` runs that image with the same
+  `data/` and `config/` mounts, and `scripts/aws-personal/update.sh` plus a
+  systemd timer (`deploy/aws-personal/systemd/`) pull it every 5 minutes and
+  restart the server only when the image changed, so a 1 GB host no longer
+  builds. See `docs/aws-personal-always-on.md`.
 - Authorship marks: SPDX MIT license and copyright headers on all Go and
   TypeScript source files, and a `NOTICE` file asking reusers to keep the
   copyright notice, LICENSE and headers.
@@ -44,6 +54,11 @@ Format:
 
 ### Changed
 
+- The Dockerfile cross-compiles for the target platform (`TARGETARCH`) instead
+  of always building `amd64`, so arm64 images work.
+- `.dockerignore` keeps `config/settings.yaml`, `.env`, `data/` and local
+  `node_modules`/`dist` out of the build context, so they cannot end up in an
+  image.
 - Builds now use `-trimpath`, and the runtime image ships `LICENSE` and `NOTICE`.
 - The LICENSE copyright holder now reads "Youngsoo Kwon (Justin)".
 
